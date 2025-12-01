@@ -233,22 +233,33 @@ export function Navbar() {
             {mobileMenuOpen && (
                 <div className="md:hidden fixed inset-0 top-16 z-50">
                     <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
                         onClick={() => setMobileMenuOpen(false)}
                     />
-                    <div className="absolute right-0 top-0 h-full w-64 bg-white dark:bg-black shadow-2xl p-6">
-                        <nav className="space-y-4">
-                            {menuItems.map((item) => (
-                                <Link
-                                    key={item}
-                                    href={`/${item.toLowerCase().replace(/ & /g, "-").replace(/ /g, "-")}`}
+                    <div className="absolute right-0 top-0 h-full w-72 bg-white dark:bg-gray-900 shadow-2xl overflow-y-auto">
+                        <div className="p-6">
+                            <div className="flex justify-between items-center mb-6">
+                                <h2 className="text-lg font-black text-vapor-black dark:text-white">MENU</h2>
+                                <button
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="block text-base font-bold text-vapor-black dark:text-white hover:text-vapor-accent dark:hover:text-vapor-accent transition-colors uppercase tracking-wide py-2"
+                                    className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors"
                                 >
-                                    {item}
-                                </Link>
-                            ))}
-                        </nav>
+                                    <X className="h-5 w-5 text-vapor-black dark:text-white" />
+                                </button>
+                            </div>
+                            <nav className="space-y-1">
+                                {menuItems.map((item) => (
+                                    <Link
+                                        key={item}
+                                        href={`/${item.toLowerCase().replace(/ & /g, "-").replace(/ /g, "-")}`}
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="block text-sm font-bold text-vapor-black dark:text-white hover:bg-gray-100 dark:hover:bg-white/10 transition-colors uppercase tracking-wide py-3 px-4 rounded-lg"
+                                    >
+                                        {item}
+                                    </Link>
+                                ))}
+                            </nav>
+                        </div>
                     </div>
                 </div>
             )}
