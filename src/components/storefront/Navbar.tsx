@@ -236,18 +236,20 @@ export function Navbar() {
 
             {/* Mobile Menu Drawer */}
             {mobileMenuOpen && (
-                <div className="md:hidden fixed inset-0 top-16 z-50">
+                <div className="md:hidden fixed inset-0 z-[100]" style={{ top: '64px' }}>
                     <div
-                        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
                         onClick={() => setMobileMenuOpen(false)}
                     />
-                    <div className="absolute right-0 top-0 h-full w-72 bg-white dark:bg-gray-900 shadow-2xl overflow-y-auto">
+                    <div className="absolute right-0 top-0 bottom-0 w-72 bg-white dark:bg-gray-900 shadow-2xl overflow-y-auto animate-slide-in-right">
                         <div className="p-6">
                             <div className="flex justify-between items-center mb-6">
                                 <h2 className="text-lg font-black text-vapor-black dark:text-white">MENU</h2>
                                 <button
+                                    type="button"
                                     onClick={() => setMobileMenuOpen(false)}
                                     className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors"
+                                    aria-label="Close menu"
                                 >
                                     <X className="h-5 w-5 text-vapor-black dark:text-white" />
                                 </button>
