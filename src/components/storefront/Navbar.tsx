@@ -140,14 +140,31 @@ export function Navbar() {
                             )}
                         </div>
 
+                        {/* Mobile Menu Button - First on mobile */}
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            type="button"
+                            onClick={() => {
+                                console.log('Hamburger clicked, current state:', mobileMenuOpen);
+                                setMobileMenuOpen(!mobileMenuOpen);
+                            }}
+                            aria-label="Toggle mobile menu"
+                            className="sm:hidden hover:bg-gray-100 dark:hover:bg-white/10 rounded-full"
+                        >
+                            <Menu className="h-6 w-6 text-vapor-black dark:text-white" />
+                        </Button>
+
                         {/* Mobile Search Button */}
                         <Button
                             variant="ghost"
                             size="icon"
+                            type="button"
                             onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
+                            aria-label="Toggle search"
                             className="sm:hidden hover:bg-gray-100 dark:hover:bg-white/10 rounded-full"
                         >
-                            <Search className="h-5 w-5 text-vapor-black dark:text-white" />
+                            <Search className="h-6 w-6 text-vapor-black dark:text-white" />
                         </Button>
 
                         {/* Cart Button */}
@@ -163,21 +180,6 @@ export function Navbar() {
                                     {cartCount}
                                 </span>
                             )}
-                        </Button>
-
-                        {/* Mobile Menu Button */}
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            type="button"
-                            onClick={() => {
-                                console.log('Hamburger clicked, current state:', mobileMenuOpen);
-                                setMobileMenuOpen(!mobileMenuOpen);
-                            }}
-                            aria-label="Toggle mobile menu"
-                            className="md:hidden hover:bg-gray-100 dark:hover:bg-white/10 rounded-full"
-                        >
-                            <Menu className="h-5 w-5 sm:h-6 sm:w-6 text-vapor-black dark:text-white" />
                         </Button>
                     </div>
                 </div>
