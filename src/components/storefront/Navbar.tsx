@@ -140,39 +140,22 @@ export function Navbar() {
                             )}
                         </div>
 
-                        {/* Mobile Menu Button - First on mobile */}
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            type="button"
-                            onClick={() => {
-                                console.log('Hamburger clicked, current state:', mobileMenuOpen);
-                                setMobileMenuOpen(!mobileMenuOpen);
-                            }}
-                            aria-label="Toggle mobile menu"
-                            className="sm:hidden hover:bg-gray-100 dark:hover:bg-white/10 rounded-full"
-                        >
-                            <Menu className="h-6 w-6 text-vapor-black dark:text-white" />
-                        </Button>
-
                         {/* Mobile Search Button */}
-                        <Button
-                            variant="ghost"
-                            size="icon"
+                        <button
                             type="button"
                             onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
                             aria-label="Toggle search"
-                            className="sm:hidden hover:bg-gray-100 dark:hover:bg-white/10 rounded-full"
+                            className="sm:hidden p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors"
                         >
-                            <Search className="h-6 w-6 text-vapor-black dark:text-white" />
-                        </Button>
+                            <Search className="h-5 w-5 text-vapor-black dark:text-white" />
+                        </button>
 
                         {/* Cart Button */}
-                        <Button
-                            variant="ghost"
-                            size="icon"
+                        <button
+                            type="button"
                             onClick={() => toggleCart(true)}
-                            className="relative hover:bg-gray-100 dark:hover:bg-white/10 rounded-full"
+                            aria-label="Open cart"
+                            className="relative p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors"
                         >
                             <ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6 text-vapor-black dark:text-white" />
                             {cartCount > 0 && (
@@ -180,7 +163,21 @@ export function Navbar() {
                                     {cartCount}
                                 </span>
                             )}
-                        </Button>
+                        </button>
+
+                        {/* Mobile Menu Button */}
+                        <button
+                            type="button"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                console.log('Menu button clicked!', !mobileMenuOpen);
+                                setMobileMenuOpen(!mobileMenuOpen);
+                            }}
+                            aria-label="Toggle mobile menu"
+                            className="md:hidden p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors"
+                        >
+                            <Menu className="h-5 w-5 text-vapor-black dark:text-white" />
+                        </button>
                     </div>
                 </div>
 
