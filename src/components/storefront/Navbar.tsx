@@ -169,7 +169,12 @@ export function Navbar() {
                         <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                            type="button"
+                            onClick={() => {
+                                console.log('Hamburger clicked, current state:', mobileMenuOpen);
+                                setMobileMenuOpen(!mobileMenuOpen);
+                            }}
+                            aria-label="Toggle mobile menu"
                             className="md:hidden hover:bg-gray-100 dark:hover:bg-white/10 rounded-full"
                         >
                             <Menu className="h-5 w-5 sm:h-6 sm:w-6 text-vapor-black dark:text-white" />
