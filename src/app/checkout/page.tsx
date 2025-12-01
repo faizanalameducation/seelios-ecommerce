@@ -101,13 +101,13 @@ export default function CheckoutPage() {
     return (
         <main className="min-h-screen bg-white dark:bg-black">
             <Navbar />
-            <div className="pt-24 pb-12 px-6 max-w-7xl mx-auto">
-                <Link href="/" className="inline-flex items-center text-gray-500 hover:text-vapor-black dark:hover:text-white mb-8 transition-colors">
+            <div className="pt-20 sm:pt-24 pb-12 px-4 sm:px-6 max-w-7xl mx-auto">
+                <Link href="/" className="inline-flex items-center text-gray-500 hover:text-vapor-black dark:hover:text-white mb-6 sm:mb-8 transition-colors text-sm sm:text-base">
                     <ArrowLeft className="h-4 w-4 mr-2" />
                     Continue Shopping
                 </Link>
 
-                <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-vapor-black dark:text-white mb-12">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tighter text-vapor-black dark:text-white mb-8 sm:mb-12">
                     CHECKOUT
                 </h1>
 
@@ -251,8 +251,8 @@ export default function CheckoutPage() {
 
                     {/* Order Summary */}
                     <div>
-                        <div className="bg-gray-50 dark:bg-white/5 p-6 rounded-lg sticky top-24">
-                            <h2 className="text-xl font-bold text-vapor-black dark:text-white mb-6">
+                        <div className="bg-gray-50 dark:bg-white/5 p-4 sm:p-6 rounded-lg lg:sticky lg:top-24">
+                            <h2 className="text-lg sm:text-xl font-bold text-vapor-black dark:text-white mb-4 sm:mb-6">
                                 Order Summary
                             </h2>
                             <div className="space-y-4 mb-6">
