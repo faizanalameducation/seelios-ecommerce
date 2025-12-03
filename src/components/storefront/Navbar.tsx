@@ -6,7 +6,8 @@ import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import { createPortal } from "react-dom";
 
 export function Navbar() {
     const { cart, toggleCart, searchQuery, searchResults, isSearching, setSearchQuery, performSearch, clearSearch } = useStore();
@@ -14,8 +15,14 @@ export function Navbar() {
     const [showResults, setShowResults] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+    const [mounted, setMounted] = useState(false);
     const searchRef = useRef<HTMLDivElement>(null);
     const router = useRouter();
+    const pathname = usePathname();
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -42,7 +49,7 @@ export function Navbar() {
     useEffect(() => {
         setMobileMenuOpen(false);
         setMobileSearchOpen(false);
-    }, [router]);
+    }, [pathname]);
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
@@ -143,7 +150,10 @@ export function Navbar() {
                         {/* Mobile Search Button */}
                         <button
                             type="button"
-                            onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
+                            onClick={() => {
+                                setMobileSearchOpen(!mobileSearchOpen);
+                                setMobileMenuOpen(false); // Close menu when opening search
+                            }}
                             aria-label="Toggle search"
                             className="sm:hidden p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors"
                         >
@@ -170,8 +180,8 @@ export function Navbar() {
                             type="button"
                             onClick={(e) => {
                                 e.stopPropagation();
-                                console.log('Menu button clicked!', !mobileMenuOpen);
                                 setMobileMenuOpen(!mobileMenuOpen);
+                                setMobileSearchOpen(false); // Close search when opening menu
                             }}
                             aria-label="Toggle mobile menu"
                             className="md:hidden p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors"
@@ -183,7 +193,7 @@ export function Navbar() {
 
                 {/* Mobile Search Bar */}
                 {mobileSearchOpen && (
-                    <div className="sm:hidden py-3 border-t border-gray-200 dark:border-white/10">
+                    <div className="sm:hidden py-3 border-t border-gray-200 dark:border-white/10 relative z-50">
                         <div className="relative">
                             <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
                             <Input
@@ -198,43 +208,43 @@ export function Navbar() {
                             {isSearching && (
                                 <Loader2 className="absolute right-3 top-2.5 h-4 w-4 animate-spin text-gray-400" />
                             )}
-                        </div>
 
-                        {/* Mobile Search Results */}
-                        {showResults && searchQuery && searchResults.length > 0 && (
-                            <div className="mt-2 space-y-2 max-h-64 overflow-y-auto">
-                                {searchResults.map((product) => (
-                                    <button
-                                        key={product.id}
-                                        onClick={() => handleProductClick(product.id)}
-                                        className="w-full flex items-center space-x-3 p-3 hover:bg-gray-100 dark:hover:bg-white/5 rounded-lg transition-colors text-left"
-                                    >
-                                        <div className="w-14 h-14 bg-gray-100 dark:bg-white/5 rounded flex-shrink-0 overflow-hidden">
-                                            <img
-                                                src={product.image}
-                                                alt={product.name}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <h4 className="font-bold text-sm text-vapor-black dark:text-white truncate">
-                                                {product.name}
-                                            </h4>
-                                            <p className="text-xs text-gray-500">{product.category}</p>
-                                            <p className="text-sm font-medium text-vapor-black dark:text-white">
-                                                ${product.price.toFixed(2)}
-                                            </p>
-                                        </div>
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                            {/* Mobile Search Results */}
+                            {showResults && searchQuery && searchResults.length > 0 && (
+                                <div className="mt-2 space-y-2 max-h-64 overflow-y-auto">
+                                    {searchResults.map((product) => (
+                                        <button
+                                            key={product.id}
+                                            onClick={() => handleProductClick(product.id)}
+                                            className="w-full flex items-center space-x-3 p-3 hover:bg-gray-100 dark:hover:bg-white/5 rounded-lg transition-colors text-left"
+                                        >
+                                            <div className="w-14 h-14 bg-gray-100 dark:bg-white/5 rounded flex-shrink-0 overflow-hidden">
+                                                <img
+                                                    src={product.image}
+                                                    alt={product.name}
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className="font-bold text-sm text-vapor-black dark:text-white truncate">
+                                                    {product.name}
+                                                </h4>
+                                                <p className="text-xs text-gray-500">{product.category}</p>
+                                                <p className="text-sm font-medium text-vapor-black dark:text-white">
+                                                    ${product.price.toFixed(2)}
+                                                </p>
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 )}
             </div>
 
-            {/* Mobile Menu Drawer */}
-            {mobileMenuOpen && (
+            {/* Mobile Menu Drawer - Rendered via Portal */}
+            {mounted && mobileMenuOpen && createPortal(
                 <div className="md:hidden fixed inset-0 z-[100]" style={{ top: '64px' }}>
                     <div
                         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
@@ -267,7 +277,8 @@ export function Navbar() {
                             </nav>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </nav>
     );
