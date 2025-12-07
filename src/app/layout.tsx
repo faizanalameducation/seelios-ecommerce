@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { CartDrawer } from "@/components/storefront/CartDrawer";
 
 const inter = Inter({
-  variable: "--font-geist-sans", // Keeping variable name to match globals.css or I should change globals.css too. 
-  // Better to change variable name to --font-sans in globals.css if I change it here.
-  // But globals.css uses --font-geist-sans mapping to --font-sans.
-  // I will just map Inter to --font-geist-sans for minimal diff, or rename it properly.
-  // Let's rename it properly to --font-sans in layout and globals.
+  variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
@@ -28,6 +25,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         {children}
+        <CartDrawer />
       </body>
     </html>
   );

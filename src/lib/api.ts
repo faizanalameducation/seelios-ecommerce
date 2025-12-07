@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { supabase, supabaseAdmin } from './supabase';
 
 export interface Product {
     id: number;
@@ -89,7 +89,7 @@ export async function searchProducts(query: string): Promise<Product[]> {
 
 // Admin Product Functions
 export async function createProduct(product: Omit<Product, 'id' | 'created_at'>): Promise<Product | null> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
         .from('products')
         .insert([product])
         .select()
@@ -104,7 +104,7 @@ export async function createProduct(product: Omit<Product, 'id' | 'created_at'>)
 }
 
 export async function updateProduct(id: number, updates: Partial<Product>): Promise<Product | null> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
         .from('products')
         .update(updates)
         .eq('id', id)
@@ -120,7 +120,7 @@ export async function updateProduct(id: number, updates: Partial<Product>): Prom
 }
 
 export async function deleteProduct(id: number): Promise<boolean> {
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
         .from('products')
         .delete()
         .eq('id', id);
@@ -135,13 +135,15 @@ export async function deleteProduct(id: number): Promise<boolean> {
 
 // Order API Functions
 export async function createOrder(order: Omit<Order, 'id' | 'created_at'>): Promise<Order | null> {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
         .from('orders')
         .insert([{
             user_id: order.user_id || null,
             total: order.total,
             status: order.status,
-            items: order.items
+            items: order.items,
+            shipping_info: order.shipping_info,
+            payment_method: order.payment_method
         }])
         .select()
         .single();

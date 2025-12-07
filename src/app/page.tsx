@@ -2,7 +2,6 @@ import { Navbar } from "@/components/storefront/Navbar";
 import { Hero } from "@/components/storefront/Hero";
 import { ProductGrid } from "@/components/storefront/ProductGrid";
 import { Footer } from "@/components/storefront/Footer";
-import { CartDrawer } from "@/components/storefront/CartDrawer";
 
 export default function Home() {
   return (
@@ -35,7 +34,6 @@ export default function Home() {
       </section>
 
       <Footer />
-      <CartDrawer />
     </main>
   );
 }

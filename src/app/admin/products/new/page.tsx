@@ -5,8 +5,22 @@ import { useRouter } from "next/navigation";
 import { createProduct } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus, X, GripVertical, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
+
+const CATEGORIES = [
+    "Men's Shoes",
+    "Women's Shoes",
+    "Kids' Shoes",
+    "Sports",
+    "Running",
+    "Basketball",
+    "Casual",
+    "Lifestyle",
+    "Training"
+];
+
+const US_SIZES = ["US 7", "US 7.5", "US 8", "US 8.5", "US 9", "US 9.5", "US 10", "US 10.5", "US 11", "US 11.5", "US 12", "US 13"];
 
 export default function NewProductPage() {
     const router = useRouter();
@@ -17,11 +31,13 @@ export default function NewProductPage() {
         price: "",
         category: "",
         tag: "",
-        stock: "",
-        image_url: "",
-        images: "",
-        sizes: ""
+        stock: ""
     });
+    const [images, setImages] = useState<string[]>([]);
+    const [imageInput, setImageInput] = useState("");
+    const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+    const [dragIndex, setDragIndex] = useState<number | null>(null);
+    const [categoryOpen, setCategoryOpen] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -31,17 +47,14 @@ export default function NewProductPage() {
             return;
         }
 
+        if (images.length === 0) {
+            alert("Please add at least one image");
+            return;
+        }
+
         setIsSubmitting(true);
 
         try {
-            const imagesArray = formData.images
-                ? formData.images.split(",").map(url => url.trim())
-                : formData.image_url ? [formData.image_url] : [];
-
-            const sizesArray = formData.sizes
-                ? formData.sizes.split(",").map(size => size.trim())
-                : [];
-
             await createProduct({
                 name: formData.name,
                 description: formData.description,
@@ -49,9 +62,9 @@ export default function NewProductPage() {
                 category: formData.category || "Uncategorized",
                 tag: formData.tag || undefined,
                 stock: parseInt(formData.stock) || 0,
-                image_url: formData.image_url || imagesArray[0] || "",
-                images: imagesArray,
-                sizes: sizesArray
+                image_url: images[0],
+                images: images,
+                sizes: selectedSizes
             });
 
             alert("Product created successfully!");
@@ -71,6 +84,60 @@ export default function NewProductPage() {
         });
     };
 
+    const addImage = () => {
+        if (!imageInput.trim()) return;
+        if (images.length >= 5) {
+            alert("Maximum 5 images allowed");
+            return;
+        }
+        setImages([...images, imageInput.trim()]);
+        setImageInput("");
+    };
+
+    const handleImagePaste = async (e: React.ClipboardEvent) => {
+        const text = e.clipboardData.getData("text");
+        if (text && (text.startsWith("http://") || text.startsWith("https://"))) {
+            if (images.length >= 5) {
+                alert("Maximum 5 images allowed");
+                return;
+            }
+            setImages([...images, text.trim()]);
+            e.preventDefault();
+        }
+    };
+
+    const removeImage = (index: number) => {
+        setImages(images.filter((_, i) => i !== index));
+    };
+
+    const handleDragStart = (index: number) => {
+        setDragIndex(index);
+    };
+
+    const handleDragOver = (e: React.DragEvent, index: number) => {
+        e.preventDefault();
+        if (dragIndex === null || dragIndex === index) return;
+
+        const newImages = [...images];
+        const draggedImage = newImages[dragIndex];
+        newImages.splice(dragIndex, 1);
+        newImages.splice(index, 0, draggedImage);
+        setImages(newImages);
+        setDragIndex(index);
+    };
+
+    const handleDragEnd = () => {
+        setDragIndex(null);
+    };
+
+    const toggleSize = (size: string) => {
+        if (selectedSizes.includes(size)) {
+            setSelectedSizes(selectedSizes.filter(s => s !== size));
+        } else {
+            setSelectedSizes([...selectedSizes, size]);
+        }
+    };
+
     return (
         <div className="max-w-3xl">
             <Link
@@ -81,12 +148,13 @@ export default function NewProductPage() {
                 Back to Products
             </Link>
 
-            <h1 className="text-4xl font-black tracking-tighter text-vapor-black dark:text-white mb-8">
+            <h1 className="text-3xl md:text-4xl font-black tracking-tighter text-vapor-black dark:text-white mb-8">
                 Add New Product
             </h1>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="bg-white dark:bg-white/5 p-6 rounded-lg border border-gray-200 dark:border-white/10 space-y-6">
+                <div className="bg-white dark:bg-white/5 p-4 md:p-6 rounded-lg border border-gray-200 dark:border-white/10 space-y-6">
+                    {/* Product Name */}
                     <div>
                         <label className="block text-sm font-medium text-vapor-black dark:text-white mb-2">
                             Product Name <span className="text-red-500">*</span>
@@ -101,6 +169,7 @@ export default function NewProductPage() {
                         />
                     </div>
 
+                    {/* Description */}
                     <div>
                         <label className="block text-sm font-medium text-vapor-black dark:text-white mb-2">
                             Description
@@ -111,11 +180,12 @@ export default function NewProductPage() {
                             onChange={handleChange}
                             placeholder="Enter product description..."
                             rows={4}
-                            className="w-full px-3 py-2 bg-white dark:bg-black border border-gray-300 dark:border-white/20 rounded-md focus:ring-2 focus:ring-vapor-black dark:focus:ring-white"
+                            className="w-full px-3 py-2 bg-white dark:bg-black border border-gray-300 dark:border-white/20 rounded-md focus:ring-2 focus:ring-vapor-black dark:focus:ring-white text-vapor-black dark:text-white"
                         />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    {/* Price & Stock */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-vapor-black dark:text-white mb-2">
                                 Price <span className="text-red-500">*</span>
@@ -145,18 +215,36 @@ export default function NewProductPage() {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
+                    {/* Category Dropdown & Tag */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="relative">
                             <label className="block text-sm font-medium text-vapor-black dark:text-white mb-2">
                                 Category
                             </label>
-                            <Input
-                                type="text"
-                                name="category"
-                                value={formData.category}
-                                onChange={handleChange}
-                                placeholder="Men's Shoes"
-                            />
+                            <button
+                                type="button"
+                                onClick={() => setCategoryOpen(!categoryOpen)}
+                                className="w-full px-3 py-2 text-left bg-white dark:bg-black border border-gray-300 dark:border-white/20 rounded-md focus:ring-2 focus:ring-vapor-black dark:focus:ring-white text-vapor-black dark:text-white"
+                            >
+                                {formData.category || "Select category..."}
+                            </button>
+                            {categoryOpen && (
+                                <div className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-900 border border-gray-300 dark:border-white/20 rounded-md shadow-lg max-h-60 overflow-auto">
+                                    {CATEGORIES.map((cat) => (
+                                        <button
+                                            key={cat}
+                                            type="button"
+                                            onClick={() => {
+                                                setFormData({ ...formData, category: cat });
+                                                setCategoryOpen(false);
+                                            }}
+                                            className="w-full px-3 py-2 text-left hover:bg-gray-100 dark:hover:bg-white/10 text-vapor-black dark:text-white transition-colors"
+                                        >
+                                            {cat}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         <div>
@@ -173,53 +261,113 @@ export default function NewProductPage() {
                         </div>
                     </div>
 
+                    {/* Images Section */}
                     <div>
                         <label className="block text-sm font-medium text-vapor-black dark:text-white mb-2">
-                            Main Image URL
+                            Images (Max 5) <span className="text-red-500">*</span>
                         </label>
-                        <Input
-                            type="url"
-                            name="image_url"
-                            value={formData.image_url}
-                            onChange={handleChange}
-                            placeholder="https://example.com/image.jpg"
-                        />
+                        <p className="text-xs text-gray-500 mb-3">
+                            Add image URLs or paste URLs directly. Drag to reorder. First image is the main thumbnail.
+                        </p>
+
+                        {/* Image Input */}
+                        <div className="flex gap-2 mb-4">
+                            <Input
+                                type="url"
+                                value={imageInput}
+                                onChange={(e) => setImageInput(e.target.value)}
+                                onPaste={handleImagePaste}
+                                placeholder="Paste or enter image URL..."
+                                className="flex-1"
+                            />
+                            <Button
+                                type="button"
+                                onClick={addImage}
+                                disabled={images.length >= 5}
+                                variant="outline"
+                            >
+                                <Plus className="h-4 w-4" />
+                            </Button>
+                        </div>
+
+                        {/* Image Grid */}
+                        {images.length > 0 ? (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                                {images.map((url, index) => (
+                                    <div
+                                        key={index}
+                                        draggable
+                                        onDragStart={() => handleDragStart(index)}
+                                        onDragOver={(e) => handleDragOver(e, index)}
+                                        onDragEnd={handleDragEnd}
+                                        className={`relative aspect-square bg-gray-100 dark:bg-white/10 rounded-lg overflow-hidden cursor-move border-2 ${dragIndex === index ? 'border-vapor-accent' : 'border-transparent'
+                                            } ${index === 0 ? 'ring-2 ring-vapor-accent ring-offset-2' : ''}`}
+                                    >
+                                        <img
+                                            src={url}
+                                            alt={`Product ${index + 1}`}
+                                            className="w-full h-full object-cover"
+                                            onError={(e) => {
+                                                (e.target as HTMLImageElement).src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">📷</text></svg>';
+                                            }}
+                                        />
+                                        <div className="absolute top-1 left-1 bg-black/50 rounded p-1 cursor-grab">
+                                            <GripVertical className="h-3 w-3 text-white" />
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeImage(index)}
+                                            className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                                        >
+                                            <X className="h-3 w-3" />
+                                        </button>
+                                        {index === 0 && (
+                                            <span className="absolute bottom-1 left-1 bg-vapor-accent text-white text-[10px] px-1.5 py-0.5 rounded">
+                                                Main
+                                            </span>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="flex items-center justify-center h-32 bg-gray-50 dark:bg-white/5 rounded-lg border-2 border-dashed border-gray-300 dark:border-white/20">
+                                <div className="text-center text-gray-500">
+                                    <ImageIcon className="h-8 w-8 mx-auto mb-2" />
+                                    <p className="text-sm">No images added</p>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
+                    {/* Sizes Section */}
                     <div>
                         <label className="block text-sm font-medium text-vapor-black dark:text-white mb-2">
-                            Additional Images (comma-separated URLs)
+                            Available Sizes (US)
                         </label>
-                        <Input
-                            type="text"
-                            name="images"
-                            value={formData.images}
-                            onChange={handleChange}
-                            placeholder="url1, url2, url3"
-                        />
-                        <p className="text-xs text-gray-500 mt-1">
-                            Separate multiple image URLs with commas
-                        </p>
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-vapor-black dark:text-white mb-2">
-                            Sizes (comma-separated)
-                        </label>
-                        <Input
-                            type="text"
-                            name="sizes"
-                            value={formData.sizes}
-                            onChange={handleChange}
-                            placeholder="US 7, US 8, US 9, US 10"
-                        />
-                        <p className="text-xs text-gray-500 mt-1">
-                            e.g., "S, M, L, XL" or "US 7, US 8, US 9"
-                        </p>
+                        <div className="flex flex-wrap gap-2">
+                            {US_SIZES.map((size) => (
+                                <button
+                                    key={size}
+                                    type="button"
+                                    onClick={() => toggleSize(size)}
+                                    className={`px-3 py-2 rounded-md text-sm font-medium transition-all ${selectedSizes.includes(size)
+                                            ? 'bg-vapor-black text-white dark:bg-white dark:text-black'
+                                            : 'bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/20'
+                                        }`}
+                                >
+                                    {size}
+                                </button>
+                            ))}
+                        </div>
+                        {selectedSizes.length > 0 && (
+                            <p className="text-xs text-gray-500 mt-2">
+                                Selected: {selectedSizes.join(", ")}
+                            </p>
+                        )}
                     </div>
                 </div>
 
-                <div className="flex space-x-4">
+                <div className="flex flex-col sm:flex-row gap-3">
                     <Button
                         type="submit"
                         disabled={isSubmitting}
